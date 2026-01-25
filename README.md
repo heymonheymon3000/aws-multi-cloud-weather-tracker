@@ -122,7 +122,7 @@ This project involves deploying a weather tracker application across **AWS and A
     ```bash
     terraform init
     ```
-    ![alt text](design/terraform-init.png)
+    ![alt text](design/terra-form-init.png)
 
 #### 7. Validate and Plan the Setup
 * Validate Configuration Files:
@@ -131,7 +131,7 @@ This project involves deploying a weather tracker application across **AWS and A
     ```
 * This command checks the syntax and validity of the Terraform configuration files. 
 
-    ![alt text](design/terraform-validate.png)
+    ![alt text](design/terra-form-validate.png)
 
 
 ## 2. Define AWS Resources on Terraform
@@ -252,20 +252,20 @@ The first step in creating your multi-cloud weather tracker is to host the stati
     ```bash
     terraform init
     ```
-    ![alt text](design/terraform-init-1.png)
+    ![alt text](design/terra-form-init-1.png)
 
     **Review and Apply Changes**
     ```bash
     terraform apply -var-file="aws_credentials.tfvars" -var-file="azure_credentials.tfvars"
     ```
     
-    ![alt text](design/terraform-apply.png)
+    ![alt text](design/terra-form-apply.png)
 
     **Verify the Resources**
 
     After the configuration is applied, Terraform will: Create the S3 bucket.
     
-    ![alt text](design/terraform-s3.png)
+    ![alt text](design/terra-form-s3.png)
 
 * Upload all website files and images.
 * Configure static website hosting with a public read policy.
