@@ -619,8 +619,6 @@ https://<cdn_endpoint_name>.azureedge.net
 
     ![alt text](design/common-issues.png)
 
-Congratulations! You have successfully completed deploying a **Multi-Cloud Weather Tracker website with Disaster Recovery using Terraform.**
-
 ## ☁️ AWS Architecture
 ![alt text](design/architect-diagram-weather.png)
 
