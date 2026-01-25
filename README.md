@@ -330,6 +330,7 @@ Make sure you are using a globally unique name. You can change the trailing numb
 
 **3. Apply Terraform Configuration** 
 After defining the resource group and storage account, run the following commands to create these resources:
+
 **1. Initialize Terraform:**
 ```bash
 terraform init --upgrade
