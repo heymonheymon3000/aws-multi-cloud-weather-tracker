@@ -8,6 +8,7 @@ provider "azurerm" {
   client_secret = var.azure_client_secret
   subscription_id = var.azure_subscription_id
   tenant_id = var.azure_tenant_id
+  features {}
 }
 # Define an S3 bucket for static website hosting
 resource "aws_s3_bucket" "weather_app" {
@@ -84,4 +85,70 @@ resource "aws_s3_bucket_policy" "bucket_policy" {
       }
     ]
   })
+}
+# Define Resource Group
+resource "azurerm_resource_group" "rg" {
+  name     = "rg-static-website"
+  location = "East US"
+}
+# Define Storage Account with Static Website
+resource "azurerm_storage_account" "storage" {
+  name                     = "mystor13453823942345"
+  resource_group_name       = azurerm_resource_group.rg.name
+  location                 = azurerm_resource_group.rg.location
+  account_tier              = "Standard"
+  account_replication_type = "LRS"
+  account_kind              = "StorageV2"
+}
+# Configure Static Website
+resource "azurerm_storage_account_static_website" "storage_website" {
+  storage_account_id = azurerm_storage_account.storage.id
+  index_document     = "index.html"
+}
+# Upload index.html
+resource "azurerm_storage_blob" "index_html" {
+  name                   = "index.html"
+  storage_account_name   = azurerm_storage_account.storage.name
+  storage_container_name = "$web"  # Static website container
+  type                   = "Block"
+  content_type           = "text/html"
+  source                 = "website/index.html"  # Path to local file
+}
+# Upload styles.css
+resource "azurerm_storage_blob" "styles_css" {
+  name                   = "styles.css"
+  storage_account_name   = azurerm_storage_account.storage.name
+  storage_container_name = "$web"
+  type                   = "Block"
+  content_type           = "text/css"
+  source                 = "website/styles.css"  # Path to local file
+}
+# Upload script.js
+resource "azurerm_storage_blob" "scripts_js" {
+  name                   = "script.js"
+  storage_account_name   = azurerm_storage_account.storage.name
+  storage_container_name = "$web"
+  type                   = "Block"
+  content_type           = "application/javascript"
+  source                 = "website/script.js"  # Path to local file
+}
+# Upload all assets in the assets folder
+resource "azurerm_storage_blob" "assets" {
+  for_each = fileset("website/assets", "**/*")
+  name                   = "assets/${each.value}"
+  storage_account_name   = azurerm_storage_account.storage.name
+  storage_container_name = "$web"
+  type                   = "Block"
+  content_type           = lookup(
+    {
+      "png"  = "image/png"
+      "jpg"  = "image/jpeg"
+      "jpeg" = "image/jpeg"
+      "gif"  = "image/gif"
+      "svg"  = "image/svg+xml"
+    },
+    split(".", each.value)[length(split(".", each.value)) - 1],
+    "application/octet-stream"
+  )
+  source = "website/assets/${each.value}"  # Path to local assets
 }

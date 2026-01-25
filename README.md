@@ -115,6 +115,9 @@ This project involves deploying a weather tracker application across **AWS and A
 
     ```bash
     *.tfvars
+    *.tfvars
+    *.terraform*
+    *terraform* 
     ```
 
 #### 6. Initialize Terraform
@@ -143,7 +146,6 @@ This project involves deploying a weather tracker application across **AWS and A
 The first step in creating your multi-cloud weather tracker is to host the static content (HTML, CSS, JS, and assets) on an AWS S3 bucket with static website hosting enabled. Below is the detailed breakdown:
 
 1. Prepare Your Website Code
-    * GET CODE
 2. Define the S3 Bucket and Upload Files
     * Below is the Terraform code to configure the S3 bucket and upload files.
     **Terraform Code (main.tf):**
@@ -342,19 +344,11 @@ terraform apply -var-file="aws_credentials.tfvars" -var-file="azure_credentials.
 ```
 Once applied, Terraform will create the resource group and storage account, enabling the static website feature.
 
+![alt text](image.png)
 
+![alt text](image-1.png)
 
-
-
-
-
-
-
-
-
-
-
-
+![alt text](image-2.png)
 
 #### 2. Upload Static Files to Azure Blob Storage
 * After the resource group and storage account are set up, the next step is to upload your static files (HTML, CSS, JS, and other assets) to Azure Blob Storage.
@@ -424,7 +418,9 @@ resource "azurerm_storage_blob" "assets" {
 ```
 * **for_each**: Loops through all files in the assets folder and uploads them.
 * **content_type**: The MIME type for each asset based on its file extension.
+
 **5. Apply Terraform Configuration**
+
 After the storage account is set up, the next step is to upload the files. Run the following Terraform commands to upload the static files to Azure Blob Storage:
 **1. Plan the Deployment:**
 ```bash
@@ -441,6 +437,7 @@ Once the files are uploaded, your static website will be accessible via the Azur
 ```bash
 https://<cdn_endpoint_name>.azureedge.net
 ```
+![alt text](image-3.png)
 
 ## 4. Implement Disaster Recovery with Route 53 DNS Failover
 **Task to be completed in this step**
