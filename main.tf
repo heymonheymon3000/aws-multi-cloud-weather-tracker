@@ -155,3 +155,44 @@ resource "azurerm_storage_blob" "assets" {
 resource "aws_route53_zone" "main" {
   name = "aws-guru.online"
 }
+resource "aws_route53_health_check" "aws_health_check" {
+  type              = "HTTPS"
+  fqdn              = "your-aws-cloudfront.cloudfront.net"#http://weather-tracker-app-bucket-1345382394.s3-website-us-east-1.amazonaws.com/
+  port              = 443
+  request_interval  = 30
+  failure_threshold = 3
+}
+resource "aws_route53_health_check" "azure_health_check" {
+  type              = "HTTPS"
+  fqdn              = "your-azure-site.web.core.windows.net"#https://mystor13453823942345.z13.web.core.windows.net/
+  port              = 443
+  request_interval  = 30
+  failure_threshold = 3
+}
+resource "aws_route53_record" "primary" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "aws-guru.online"
+  type    = "A"
+  alias {
+    name                   = "your-aws-cloudfront.cloudfront.net"#http://weather-tracker-app-bucket-1345382394.s3-website-us-east-1.amazonaws.com/
+    zone_id                = "Z2FDTNDATAQYW2"  # CloudFront's hosted zone ID
+    evaluate_target_health = true
+  }
+  failover_routing_policy {
+    type = "PRIMARY"
+  }
+  set_identifier = "primary"
+  health_check_id = aws_route53_health_check.aws_health_check.id
+}
+resource "aws_route53_record" "secondary" {
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "www.aws-guru.online"
+  type    = "CNAME"
+  records = ["https://mystor13453823942345.z13.web.core.windows.net/"]
+  ttl = 300
+  failover_routing_policy {
+    type = "SECONDARY"
+  }
+  set_identifier = "secondary"
+  health_check_id = aws_route53_health_check.azure_health_check.id
+}

@@ -473,6 +473,7 @@ https://<cdn_endpoint_name>.azureedge.net
 
     * Proceed to checkout and complete the purchase with payment options such as credit cards or PayPal.
     * And there you go! We just got a domain name for just $1 for one year.
+    ![alt text](design/image-100.png)
 
     **5. After Purchase:**
     * You’ll be able to manage your domain through Namecheap’s dashboard. From there, you can configure DNS settings, set up email forwarding, and more.
@@ -487,7 +488,8 @@ https://<cdn_endpoint_name>.azureedge.net
 
 #### 3. Request an SSL Certificate for CloudFront
 * Since **CloudFront** does not support **HTTP to HTTPS** redirection by default, you need an SSL certificate in ACM.
-
+* [Setup certification](https://www.youtube.com/watch?v=Bmuoqo_JY4g) - This video will walk thru setup up the certificate in AWS
+ 
 * **Request a SSL Certificate:**
 * 1. Go to **AWS Certificate Manager (ACM)**.
 * 2. Request a public certificate for **`yourdomain.com`** and `www.yourdomain.com`.
@@ -501,6 +503,8 @@ https://<cdn_endpoint_name>.azureedge.net
     * yourdomain.com
     * www.yourdomain.com
 * 3. Attach the ACM Certificate to the distribution.
+
+        ![alt text](design/image-101.png)
 
 #### 5. Define Health Checks for Failover
 * Add the following code in main.tf file:
@@ -621,6 +625,3 @@ https://<cdn_endpoint_name>.azureedge.net
 
 ## ☁️ AWS Architecture
 ![alt text](design/architect-diagram-weather.png)
-
-## &rarr; Final Result
-aws-guru.online
