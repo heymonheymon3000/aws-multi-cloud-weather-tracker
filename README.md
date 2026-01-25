@@ -345,11 +345,11 @@ terraform apply -var-file="aws_credentials.tfvars" -var-file="azure_credentials.
 ```
 Once applied, Terraform will create the resource group and storage account, enabling the static website feature.
 
-![alt text](image.png)
+![alt text](design/image.png)
 
-![alt text](image-1.png)
+![alt text](design/image-1.png)
 
-![alt text](image-2.png)
+![alt text](design/image-2.png)
 
 #### 2. Upload Static Files to Azure Blob Storage
 * After the resource group and storage account are set up, the next step is to upload your static files (HTML, CSS, JS, and other assets) to Azure Blob Storage.
@@ -440,7 +440,7 @@ Once the files are uploaded, your static website will be accessible via the Azur
 ```bash
 https://<cdn_endpoint_name>.azureedge.net
 ```
-![alt text](image-3.png)
+![alt text](design/image-3.png)
 
 ## 4. Implement Disaster Recovery with Route 53 DNS Failover
 **Task to be completed in this step**
@@ -454,22 +454,175 @@ https://<cdn_endpoint_name>.azureedge.net
 * [Verify DNS Propagation9. Expected Behavior and Limitations](#8-verify-dns-propagation9-expected-behavior-and-limitations)
 
 #### 1. Buy and Register a Domain Name
+* You can buy domain names at very affordable prices (as low as $1) from Namecheap. Here’s how to find and purchase domains according to your requirements:
+
+    **1. Search for Available Domains:**
+    * Go to **Namecheap:** Visit Namecheap.com.
+    * Use the Search Bar: Enter your desired domain name in the search bar to check availability.
+    * Tip: Domains with popular extensions (like .com) can be more expensive. If you’re on a budget, consider using other domain extensions such as .site, .online, or .tech.
+
+    **2. Filter for Cheapest Domains:**
+    * After searching, Namecheap shows a list of available domains, and you can filter results by price range.
+    * Look for Promotions: Namecheap often offers discounts for new customers, and you may find special pricing for certain domain extensions.
+
+    **3. Compare Prices:Domain Extensions Matter:**
+    * Domains with the traditional .com extension tend to be more expensive. If your goal is to minimize cost, explore other domain extensions like .site, .tech, .online, or .xyz, which often cost much less.
+
+    **4. Purchase the Domain:**
+    * Once you find an affordable domain name that fits your needs, add it to your cart.
+
+    * Proceed to checkout and complete the purchase with payment options such as credit cards or PayPal.
+    * And there you go! We just got a domain name for just $1 for one year.
+
+    **5. After Purchase:**
+    * You’ll be able to manage your domain through Namecheap’s dashboard. From there, you can configure DNS settings, set up email forwarding, and more.
 
 #### 2. Create a Hosted Zone in Route 53
+* Use Terraform to create the hosted zone. Add the below code to your main.tf file
+    ```bash
+    resource "aws_route53_zone" "main" {
+    name = "yourdomain.com"
+    }
+    ```
 
 #### 3. Request an SSL Certificate for CloudFront
+* Since **CloudFront** does not support **HTTP to HTTPS** redirection by default, you need an SSL certificate in ACM.
+
+* **Request a SSL Certificate:**
+* 1. Go to **AWS Certificate Manager (ACM)**.
+* 2. Request a public certificate for **`yourdomain.com`** and `www.yourdomain.com`.
+* 3. Validate the certificate using **DNS validation** (recommended).
+* 4. Once the certificate is issued, associate it with your **CloudFront distribution**.
 
 #### 4. Configure CloudFront with Alternate Domain Names
+* **After obtaining an SSL certificate:**
+* 1. Go to **CloudFront** → Select your distribution.
+* 2. Add Alternate Domain Names **(CNAMEs)**:
+    * yourdomain.com
+    * www.yourdomain.com
+* 3. Attach the ACM Certificate to the distribution.
 
 #### 5. Define Health Checks for Failover
+* Add the following code in main.tf file:
+* **AWS (Primary) Health Check:**
+    ```bash
+    resource "aws_route53_health_check" "aws_health_check" {
+    type              = "HTTPS"
+    fqdn              = "your-aws-cloudfront.cloudfront.net"
+    port              = 443
+    request_interval  = 30
+    failure_threshold = 3
+    }
+    ```
+* **Azure (Secondary) Health Check**
+    ```bash
+    resource "aws_route53_health_check" "azure_health_check" {
+    type              = "HTTPS"
+    fqdn              = "your-azure-site.web.core.windows.net"
+    port              = 443
+    request_interval  = 30
+    failure_threshold = 3
+    }
+    ```
 
 #### 6. Setup Route 53 Records for Failover
+* Add the following code to the main.tf file:
+* **Primary Record (AWS - CloudFront)**
+    ```bash
+    resource "aws_route53_record" "primary" {
+    zone_id = aws_route53_zone.main.zone_id
+    name    = "yourdomain.com"
+    type    = "A"
+    ​
+    alias {
+        name                   = "your-aws-cloudfront.cloudfront.net"
+        zone_id                = "Z2FDTNDATAQYW2"  # CloudFront's hosted zone ID
+        evaluate_target_health = true
+    }
+    ​
+    failover_routing_policy {
+        type = "PRIMARY"
+    }
+    ​
+    set_identifier = "primary"
+    health_check_id = aws_route53_health_check.aws_health_check.id
+    }
+    ```
+* **Secondary Record (Azure - Blob Storage)**
+
+    ```bash
+    resource "aws_route53_record" "secondary" {
+    zone_id = aws_route53_zone.main.zone_id
+    name    = "www.yourdomain.com"
+    type    = "CNAME"
+    ​
+    records = ["your-azure-site.web.core.windows.net"]
+    ​
+    ttl = 300
+    ​
+    failover_routing_policy {
+        type = "SECONDARY"
+    }
+    ​
+    set_identifier = "secondary"
+    health_check_id = aws_route53_health_check.azure_health_check.id
+    }
+    ```
+
+* Run the below command in the terminal: 
+
+    ```bash
+    terraform apply -var-file="aws_credentials.tfvars" -var-file="azure_credentials.tfvars"
+    ```
+
 
 #### 7. Update Namecheap Nameservers
+* To use Route 53 as your DNS provider, update the domain’s nameservers in Namecheap.
+    * 1. Log in to Namecheap.
+    * 2. Go to Domain List → Manage your domain.
+    * 3. Under Nameservers, select Custom DNS.
+    * 4. Enter the AWS Route 53 nameservers (from your hosted zone).
+
+    * Example:
+
+    * Save Changes and wait for DNS propagation (can take up to half an hour).
 
 #### 8. Verify DNS Propagation9. Expected Behavior and Limitations
+* Check if the domain is resolving correctly using DNS Checker.
+    * Search for A record of yourdomain.com
+    * Check CNAME record for **`www.yourdomain.com`**
+    * Ensure CloudFront URL and domain are resolving correctly
+    * Now you can try accessing your website by typing in the DNS.
+
+#### 9. Expected Behavior and Limitations
+* **Primary Site (AWS CloudFront):**
+    * HTTPS enabled and secure
+    * Custom domain working with SSL certificate
+* **Failover Site (Azure Blob Storage):**
+    * Failover functionality works correctly
+    * Shows "Not secure" warning - this is expected behavior
+    * Azure Blob Storage static websites don't support HTTPS with custom domains by default
+    * In production environments, you would configure Azure CDN to enable HTTPS
+* **Testing Failover:**
+    * To test failover functionality:
+        * 1. Restrict S3 bucket public access (or disable CloudFront)
+        * 2. Visit your domain - it should redirect to Azure
+        * 3. You'll see "Not secure" warning - this is normal for this course setup
+        * 4. The site should remain functional despite the warning
+            </br>
+            * Note: The disaster recovery mechanism is working correctly even with the HTTP warning on Azure.
+            The 'not secure' warning on the Azure failover is expected behavior. Azure Blob Storage static websites don't support HTTPS with custom domains by default.
+        * For this course setup, the HTTP fallback on Azure is normal and doesn't indicate any configuration issues
+
+        * In production setups, you'd configure Azure CDN to enable HTTPS, but that's beyond the scope of this tutorial
+* **Fixing Common Issues**
+
+    ![alt text](design/common-issues.png)
+
+Congratulations! You have successfully completed deploying a **Multi-Cloud Weather Tracker website with Disaster Recovery using Terraform.**
 
 ## ☁️ AWS Architecture
 ![alt text](design/architect-diagram-weather.png)
 
 ## &rarr; Final Result
+aws-guru.online
