@@ -423,6 +423,7 @@ resource "azurerm_storage_blob" "assets" {
 **5. Apply Terraform Configuration**
 
 After the storage account is set up, the next step is to upload the files. Run the following Terraform commands to upload the static files to Azure Blob Storage:
+
 **1. Plan the Deployment:**
 ```bash
 terraform plan -var-file="aws_credentials.tfvars" -var-file="azure_credentials.tfvars"
