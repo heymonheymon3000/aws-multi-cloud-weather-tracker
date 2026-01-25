@@ -11,7 +11,7 @@ provider "azurerm" {
 }
 # Define an S3 bucket for static website hosting
 resource "aws_s3_bucket" "weather_app" {
-  bucket = "weather-tracker-app-bucket-345382394"  # Use a globally unique name
+  bucket = "weather-tracker-app-bucket-1345382394"  # Use a globally unique name
   # Set bucket ownership controls
   lifecycle {
     prevent_destroy = true  # Prevent accidental deletion
