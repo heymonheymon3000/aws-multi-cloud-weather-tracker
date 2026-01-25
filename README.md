@@ -368,6 +368,7 @@ resource "azurerm_storage_blob" "index_html" {
 * **name:** The file name in Azure Blob Storage (index.html).
 * **content_type:** MIME type for HTML files (text/html).
 * **source:** The local path to the `index.html` file.
+
 **2. Upload the styles.css**
 ```bash
 # Upload styles.css
